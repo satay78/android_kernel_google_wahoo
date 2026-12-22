@@ -25,8 +25,7 @@ static int ovl_copy_up_truncate(struct dentry *dentry)
 		goto out_dput_parent;
 
 	ovl_path_lower(dentry, &lowerpath);
-	err = vfs_getattr(&lowerpath, &stat,
-			  STATX_BASIC_STATS, AT_STATX_SYNC_AS_STAT);
+	err = vfs_getattr(&lowerpath, &stat);
 	if (err)
 		goto out_dput_parent;
 
@@ -78,21 +77,13 @@ out:
 	return err;
 }
 
-static int ovl_getattr(const struct path *path, struct kstat *stat,
-		       u32 request_mask, unsigned int flags)
+static int ovl_getattr(struct vfsmount *mnt, struct dentry *dentry,
+			 struct kstat *stat)
 {
-	struct dentry *dentry = path->dentry;
 	struct path realpath;
 
 	ovl_path_real(dentry, &realpath);
-<<<<<<< HEAD
 	return vfs_getattr(&realpath, stat);
-=======
-	old_cred = ovl_override_creds(dentry->d_sb);
-	err = vfs_getattr(&realpath, stat, request_mask, flags);
-	ovl_revert_creds(old_cred);
-	return err;
->>>>>>> 1edddab7ef80 (statx: Add a system call to make enhanced file info available)
 }
 
 int ovl_permission(struct inode *inode, int mask)

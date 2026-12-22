@@ -439,12 +439,11 @@ xfs_vn_follow_link(
 
 STATIC int
 xfs_vn_getattr(
-	const struct path	*path,
-	struct kstat		*stat,
-	u32			request_mask,
-	unsigned int		query_flags)
+	struct vfsmount		*mnt,
+	struct dentry		*dentry,
+	struct kstat		*stat)
 {
-	struct inode		*inode = d_inode(path->dentry);
+	struct inode		*inode = d_inode(dentry);
 	struct xfs_inode	*ip = XFS_I(inode);
 	struct xfs_mount	*mp = ip->i_mount;
 
