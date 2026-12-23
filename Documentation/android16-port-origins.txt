@@ -1,0 +1,131 @@
+Origins of the Android 16 port changes in this tree
+===================================================
+
+This file says where the kernel changes of the LineageOS 23.2 Pixel 2 XL
+(taimen) port came from. It was added after those changes were published,
+in a commit of its own that changes no code. Earlier commits and tags are
+unchanged.
+
+Port commits, all 2026-12-21, published under the tags
+lineage-23.2-taimen-r6, -r7 and -r8 (all on bd71fb14) and in the history
+of later tags:
+  4377fcbe18a99ac11f3e282b29a2349e3ed638a7
+    "r1: LineageOS 23.2 Pixel port (shared-lower r1 state)"
+  2335f323247fbcaf009c1f131d69e7e03df105fd
+    "r6: CONFIG_CRYPTO_LZ4 in lineageos_taimen_defconfig"
+  bd71fb1454e00c9f5886dd3f97b1752a576b066f
+    "r6: crypto/lz4.c compression ctx fix"
+
+None of the changed lines of 4377fcbe was written for this port. Each added
+or removed line is present in the public commit named for its hunk below.
+This was checked line by line on 2026-12-23 against the .patch files that
+GitHub serves for those commits. Line numbers differ from the sources
+because the patches were moved onto this Linux 4.4 tree. The lines of
+2335f323 and bd71fb14 were written for this port (hunks 24 and 25).
+
+Sources
+-------
+
+[A] TheDBP
+    https://github.com/TheDBP/android_kernel_lge_msm8996
+    commit 51c01a4c3469be8b468096d8551a595bb1a47238, 2026-10-01
+    "mm,fork: backport MADV_WIPEONFORK so Android 17 userspace can start"
+    By its own message a backport of mainline d2cd9ede6e19
+    ("mm,fork: introduce MADV_WIPEONFORK", Rik van Riel, 2017-09-06).
+    Used: its include/linux/mm.h, include/uapi/asm-generic/mman-common.h
+    and mm/madvise.c hunks, unchanged. Its kernel/fork.c part was not used.
+
+[B] https://github.com/xbill9/android_kernel_google_msm-4.9
+    commit a613f32fa1bb95d7a75e5ae14e1b3ee5f42b63aa (committed 2026-10-21)
+    Cherry-pick of mainline d2cd9ede6e19 "mm,fork: introduce
+    MADV_WIPEONFORK", author Rik van Riel, 2017-09-06.
+    Used: its kernel/fork.c hunks only.
+
+[C] https://github.com/xbill9/android_kernel_google_msm-4.9
+    commit cf0a02b754fa5ab2baf4603121141da7aa847b2a (committed 2026-10-21)
+    Cherry-pick of mainline 93949bb21b52 "mm: don't prepare anon_vma if
+    vma has VM_WIPEONFORK", author Li Xinhai, 2020-04-06.
+
+[D] https://github.com/xbill9/android_kernel_google_msm-4.9
+    commit 605b35dc62717354090c0dfad702d7d24ec2704d (committed 2026-10-21)
+    Cherry-pick of mainline e1cba4b85daa "cgroup: Add mount flag to enable
+    cpuset to use v2 behavior in v1 cgroup", author Waiman Long,
+    2017-08-17.
+
+[E] https://github.com/xbill9/android_kernel_google_msm-4.9
+    commit 7ea255e137dd9eccb31493d2c1859182454e83a1 (committed 2026-10-21)
+    Cherry-pick of mainline b8d1b8ee93df "cpuset: Allow v2 behavior in v1
+    cgroup", author Waiman Long, 2017-08-17.
+
+[F] https://github.com/xbill9/android_kernel_google_msm-4.9
+    commit f649c8dac9357144964774b1e433e08b23561e63 (committed 2026-10-21)
+    Cherry-pick of mainline e06b678e3b4e "cgroup/cpuset: Don't access
+    cpuset_cgrp_subsys.root in is_in_v2_mode()", author Waiman Long,
+    2026-09-29.
+
+[G] https://github.com/xbill9/android_kernel_google_msm-4.9
+    commit 416f6a9fd7400b19d8a7ddfefb99ed00f822ae25 (committed 2026-10-21)
+    Cherry-pick of mainline b8eb5fd5bdb4 "cgroup/cpuset: Call
+    is_in_v2_mode() after acquiring cpuset_mutex in
+    cpuset_handle_hotplug()", author Waiman Long, 2026-10-05.
+
+[H] xbill9
+    https://github.com/xbill9/android_kernel_google_msm-4.9
+    commit bf173c3ec7968d30b42985fc65d488f1276fa251, 2026-10-21
+    "selinux: Read and drop netlink xperm rules". Used unchanged.
+
+[P] Written for this port (2026-12-21); no outside source.
+
+Hunks and their sources
+-----------------------
+
+Commit 4377fcbe:
+ 1 include/linux/cgroup-defs.h  CGRP_ROOT_CPUSET_V2_MODE        [D]
+ 2 include/linux/mm.h           VM_WIPEONFORK                   [A]
+ 3 include/uapi/asm-generic/mman-common.h
+                                MADV_WIPEONFORK, MADV_KEEPONFORK [A]
+ 4 kernel/cgroup.c              cgroup_show_options()           [D]
+ 5 kernel/cgroup.c              parse_cgroupfs_options()        [D]
+ 6 kernel/cpuset.c              cpuset_v2_mode, is_in_v2_mode() [E] [F]
+ 7 kernel/cpuset.c              validate_change()               [E]
+ 8 kernel/cpuset.c              update_cpumasks_hier()          [E]
+ 9 kernel/cpuset.c              update_cpumasks_hier()          [E]
+10 kernel/cpuset.c              update_nodemasks_hier()         [E]
+11 kernel/cpuset.c              update_nodemasks_hier()         [E]
+12 kernel/cpuset.c              cpuset_can_attach()             [E]
+13 kernel/cpuset.c              cpuset_css_online()             [E]
+14 kernel/cpuset.c              cpuset_bind()                   [E] [F]
+15 kernel/cpuset.c              cpuset_hotplug_update_tasks()   [E]
+16 kernel/cpuset.c              cpuset_hotplug_workfn()         [E] [G]
+17 kernel/fork.c                dup_mmap(), anon_vma            [B] [C]
+18 kernel/fork.c                dup_mmap(), copy_page_range     [B]
+19 mm/madvise.c                 madvise_behavior()              [A]
+20 mm/madvise.c                 madvise_behavior_valid()        [A]
+21 security/selinux/ss/avtab.c  avtab_read_item(), M compat     [H]
+22 security/selinux/ss/avtab.c  avtab_read_item(), drop NLMSG   [H]
+23 security/selinux/ss/avtab.h  AVTAB_XPERMS_NLMSG              [H]
+
+Commit 2335f323:
+24 arch/arm64/configs/lineageos_taimen_defconfig
+                                CONFIG_CRYPTO_LZ4=y             [P]
+
+Commit bd71fb14:
+25 crypto/lz4.c                 lz4_compress_crypto(): declare
+                                ctx, pass ctx->lz4_comp_mem      [P]
+   This fixes a build error that appeared once CONFIG_CRYPTO_LZ4 was set:
+   the function used ctx without declaring it.
+
+Earlier publication of the kernel/fork.c lines
+----------------------------------------------
+
+Joseefitness
+https://github.com/Joseefitness/android_kernel_sony_msm8994
+commit 355dc60fca6732628e81a97c09f69106032e9fa9, 2026-09-29
+"mm: Backport MADV_WIPEONFORK instead of accepting madvise 18-25 as no-ops"
+
+That commit was public before [B] and [C], and its kernel/fork.c lines are
+the same as the kernel/fork.c lines here (hunks 17 and 18). It is based on
+the same two mainline commits, d2cd9ede6e19 and 93949bb21b52. The records
+of this port show the lines were taken from [B] and [C]. Publication order
+alone is not proof that anyone copied from anyone. It is named here so that
+the earlier public work is credited.
